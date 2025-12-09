@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Coastal Ridge – IT Documentation Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --bg-alt: #e5e7eb;
+      --bg-card: #ffffff;
+      --accent: #1d4ed8;   /* CR blue */
+      --accent-soft: rgba(37, 99, 235, 0.08);
+      --accent-strong: #2563eb;
+      --text: #111827;
+      --text-muted: #6b7280;
+      --border-subtle: #e5e7eb;
+      --danger: #b91c1c;
+      --success: #15803d;
+      --warning: #92400e;
+      --radius-xl: 18px;
+      --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #ffffff 0, #f3f4f6 45%, #e5e7eb 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* SIDEBAR – LEFT PROPERTY SEARCH / LIST */
+
+    .sidebar {
+      background: #ffffff;
+      border-right: 1px solid var(--border-subtle);
+      padding: 18px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 4px 4px 2px;
+    }
+
+    .logo-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: radial-gradient(circle at top left, var(--accent) 0, #3b82f6 40%, #bfdbfe 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.3);
+    }
+
+    .sidebar-header-text-main {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.04em;
+    }
+
+    .sidebar-header-text-sub {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.22em;
+    }
+
+    .sidebar-section-label {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 4px;
+      margin-bottom: 4px;
+    }
+
+    .search-input {
+      width: 100%;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: #f9fafb;
+      color: var(--text);
+      font-size: 12px;
+      padding: 7px 10px;
+      outline: none;
+      transition: border-color 0.16s ease-out, box-shadow 0.16s ease-out, background 0.16s ease-out;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.2);
+    }
+
+    .property-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.04);
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .property-item {
+      padding: 8px 10px;
+      border-bottom: 1px solid #f3f4f6;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: 0.15s background ease-out, 0.15s color ease-out;
+    }
+
+    .property-item:last-child {
+      border-bottom: none;
+    }
+
+    .property-item:hover {
+      background: #f3f4ff;
+    }
+
+    .property-item.active {
+      background: var(--accent-soft);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .property-name {
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .property-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .sidebar-footer {
+      margin-top: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .sidebar-footer strong {
+      color: var(--text);
+    }
+
+    /* MAIN */
+
+    .main {
+      padding: 16px 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow: hidden;
+    }
+
+    .main-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .title-block h1 {
+      font-size: 20px;
+      margin: 0 0 2px;
+      letter-spacing: 0.03em;
+    }
+
+    .title-block p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .title-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eef2ff;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11px;
+      border: 1px solid #e0e7ff;
+      margin-top: 6px;
+      color: #4338ca;
+    }
+
+    .title-pill b {
+      color: var(--accent-strong);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+    }
+
+    .pill-select {
+      border-radius: 999px;
+      padding: 6px 10px;
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .pill-select select {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font: inherit;
+      outline: none;
+    }
+
+    .pill-button {
+      border-radius: 999px;
+      font-size: 12px;
+      padding: 7px 12px;
+      border: 1px solid transparent;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #ffffff;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+    }
+
+    .pill-button span.icon {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      padding: 3px 6px;
+      font-size: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .main-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .controls {
+        align-self: stretch;
+        justify-content: space-between;
+        width: 100%;
+      }
+    }
+
+    /* GRID LAYOUT */
+
+    .grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .grid-2 {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    }
+
+    @media (max-width: 1100px) {
+      .grid-3, .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* CARDS */
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border-subtle);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .card-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+    }
+
+    .card-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      color: var(--text-muted);
+      background: #f9fafb;
+    }
+
+    .badge.good {
+      border-color: rgba(34, 197, 94, 0.4);
+      color: var(--success);
+      background: #ecfdf3;
+    }
+
+    .badge.bad {
+      border-color: rgba(220, 38, 38, 0.4);
+      color: var(--danger);
+      background: #fef2f2;
+    }
+
+    .kpi-value {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .pill {
+      font-size: 10px;
+      border-radius: 999px;
+      padding: 2px 7px;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      color: var(--text-muted);
+    }
+
+    .pill.green {
+      border-color: rgba(34, 197, 94, 0.4);
+      color: var(--success);
+      background: #ecfdf3;
+    }
+
+    .pill.red {
+      border-color: rgba(220, 38, 38, 0.4);
+      color: var(--danger);
+      background: #fef2f2;
+    }
+
+    .pill.yellow {
+      border-color: rgba(234, 179, 8, 0.4);
+      color: var(--warning);
+      background: #fffbeb;
+    }
+
+    /* CLICKABLE IT CARDS */
+
+    .it-card-clickable {
+      cursor: pointer;
+      transition: 0.16s transform ease-out, 0.16s box-shadow ease-out, 0.16s border-color ease-out, 0.16s background ease-out;
+    }
+
+    .it-card-clickable:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+      border-color: rgba(37, 99, 235, 0.4);
+      background: #f9fafb;
+    }
+
+    .mini-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 10px;
+    }
+
+    /* DOCUMENTS TABLE */
+
+    .docs-table-wrapper {
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      overflow: hidden;
+      max-height: 220px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    thead {
+      background: #f3f4f6;
+    }
+
+    th, td {
+      padding: 6px 9px;
+      text-align: left;
+      border-bottom: 1px solid #f3f4f6;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+    }
+
+    tr:hover td {
+      background: #f9fafb;
+    }
+
+    .notes-body {
+      font-size: 11px;
+      color: var(--text-muted);
+      max-height: 220px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    /* SLIDING RIGHT DETAIL PANEL */
+
+    .detail-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 360px;
+      max-width: 90%;
+      height: 100vh;
+      background: #ffffff;
+      border-left: 2px solid rgba(37, 99, 235, 0.15);
+      box-shadow: -18px 0 40px rgba(15, 23, 42, 0.18);
+      transform: translateX(100%);
+      transition: transform 0.24s ease-out;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 14px 16px;
+      z-index: 30;
+    }
+
+    .detail-panel.open {
+      transform: translateX(0%);
+    }
+
+    .detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .detail-title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .detail-title {
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #1f2937;
+    }
+
+    .detail-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .detail-badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(37, 99, 235, 0.35);
+      background: #eff6ff;
+      color: var(--accent-strong);
+    }
+
+    .detail-close-btn {
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: #f9fafb;
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 4px 9px;
+      cursor: pointer;
+    }
+
+    .detail-body {
+      flex: 1;
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      padding: 10px 11px;
+      font-size: 11px;
+      color: var(--text-muted);
+      overflow-y: auto;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.05);
+    }
+
+    .detail-section-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .detail-row span.label {
+      color: var(--text-muted);
+    }
+
+    .detail-row span.value {
+      color: #111827;
+      text-align: right;
+    }
+
+    .detail-divider {
+      border-top: 1px solid var(--border-subtle);
+      margin: 8px 0;
+    }
+
+    .detail-highlight {
+      font-size: 10px;
+      border-radius: 999px;
+      padding: 3px 8px;
+      border: 1px solid rgba(37, 99, 235, 0.35);
+      background: #eff6ff;
+      color: var(--accent-strong);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .detail-highlight-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent-strong);
+    }
+
+    .detail-input {
+      font-size: 11px;
+      padding: 3px 6px;
+      border-radius: 6px;
+      border: 1px solid #e5e7eb;
+      width: 140px;
+    }
+
+    .detail-input:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.1);
+    }
+
+    @media (max-width: 720px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-mark">IT</div>
+        <div>
+          <div class="sidebar-header-text-main">Coastal Ridge</div>
+          <div class="sidebar-header-text-sub">IT Documentation</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sidebar-section-label">Search sites</div>
+        <input id="propertySearch" type="text" class="search-input" placeholder="Search by name or market..." />
+      </div>
+
+      <div>
+        <div class="sidebar-section-label">Properties</div>
+        <ul id="propertyList" class="property-list"></ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div><strong>View:</strong> IT footprint by property</div>
+        <div>Data loads from the <code>ITProperties</code> SharePoint list.</div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+      <header class="main-header">
+        <div class="title-block">
+          <h1 id="titlePropertyName">Select a property</h1>
+          <p id="titlePropertyMeta">Portfolio IT documentation overview.</p>
+          <div class="title-pill">
+            Managed network: <b id="pillManaged">—</b> · ISP: <b id="pillISP">—</b>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="pill-select">
+            Segment:
+            <select id="segmentFilter">
+              <option value="all">All properties</option>
+              <option value="managed">Managed network</option>
+              <option value="unmanaged">Unmanaged</option>
+              <option value="bulk">Bulk ISP</option>
+              <option value="retail">Retail ISP only</option>
+            </select>
+          </div>
+          <button class="pill-button" type="button">
+            <span class="icon">⇩</span>
+            Export IT Sheet
+          </button>
+        </div>
+      </header>
+
+      <!-- TOP IT CARDS -->
+      <section class="grid grid-3">
+        <!-- Managed Network -->
+        <article id="cardManaged" class="card it-card-clickable" data-section="managed">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Managed network</div>
+              <div class="card-subtitle">Status, vendor, and key hardware.</div>
+            </div>
+            <span id="badgeManaged" class="badge">Unknown</span>
+          </div>
+          <div id="managedSummary" class="kpi-value">—</div>
+          <div id="managedLabel" class="kpi-label">No property selected.</div>
+          <div class="mini-pill-row" id="managedPills"></div>
+        </article>
+
+        <!-- ISP -->
+        <article id="cardISP" class="card it-card-clickable" data-section="isp">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Internet service</div>
+              <div class="card-subtitle">Primary ISP, speed, and bulk status.</div>
+            </div>
+            <span id="badgeISP" class="badge">Unknown</span>
+          </div>
+          <div id="ispSummary" class="kpi-value">—</div>
+          <div id="ispLabel" class="kpi-label">Account info and contract details.</div>
+          <div class="mini-pill-row" id="ispPills"></div>
+        </article>
+
+        <!-- Access Control -->
+        <article id="cardAccess" class="card it-card-clickable" data-section="accessControl">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Access control</div>
+              <div class="card-subtitle">Brand + door hardware footprint.</div>
+            </div>
+            <span id="badgeAccess" class="badge">Unknown</span>
+          </div>
+          <div id="accessSummary" class="kpi-value">—</div>
+          <div id="accessLabel" class="kpi-label">Click to view vendor and licensing details.</div>
+          <div class="mini-pill-row" id="accessPills"></div>
+        </article>
+      </section>
+
+      <!-- SECOND ROW IT CARDS -->
+      <section class="grid grid-3">
+        <!-- Fire monitoring -->
+        <article id="cardFire" class="card it-card-clickable" data-section="fireMonitoring">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Fire monitoring</div>
+              <div class="card-subtitle">Panel vendor and life-safety lines.</div>
+            </div>
+            <span id="badgeFire" class="badge">Unknown</span>
+          </div>
+          <div id="fireSummary" class="kpi-value">—</div>
+          <div id="fireLabel" class="kpi-label">Click to view elevators, pool phone, and costs.</div>
+          <div class="mini-pill-row" id="firePills"></div>
+        </article>
+
+        <!-- VOIP -->
+        <article id="cardVOIP" class="card it-card-clickable" data-section="voip">
+          <div class="card-header">
+            <div>
+              <div class="card-title">VOIP / phones</div>
+              <div class="card-subtitle">Provider, handsets, and call quality.</div>
+            </div>
+            <span id="badgeVOIP" class="badge">Unknown</span>
+          </div>
+          <div id="voipSummary" class="kpi-value">—</div>
+          <div id="voipLabel" class="kpi-label">Wi-Fi vs wired, models, and notes.</div>
+          <div class="mini-pill-row" id="voipPills"></div>
+        </article>
+
+        <!-- Printer -->
+        <article id="cardPrinter" class="card it-card-clickable" data-section="printer">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Printing</div>
+              <div class="card-subtitle">Primary printer type and usage.</div>
+            </div>
+            <span id="badgePrinter" class="badge">Unknown</span>
+          </div>
+          <div id="printerSummary" class="kpi-value">—</div>
+          <div id="printerLabel" class="kpi-label">Color vs mono, model, and location.</div>
+          <div class="mini-pill-row" id="printerPills"></div>
+        </article>
+      </section>
+
+      <!-- DOCS + NOTES -->
+      <section class="grid grid-2">
+        <!-- SharePoint docs (placeholder for now) -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Documents (SharePoint)</div>
+              <div class="card-subtitle">Link key IT docs to this property.</div>
+            </div>
+            <span class="badge">Manual links</span>
+          </div>
+          <div class="docs-table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Type</th>
+                  <th>Modified</th>
+                  <th>Owner</th>
+                </tr>
+              </thead>
+              <tbody id="docsTableBody">
+                <!-- Filled by JS -->
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Notes -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Site notes</div>
+              <div class="card-subtitle">IT caveats, escalation notes, and transition history.</div>
+            </div>
+            <span class="badge">From list</span>
+          </div>
+          <div id="notesBody" class="notes-body">
+Select a property to view known issues, history, and IT-specific context.
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- SLIDING RIGHT DETAIL PANEL -->
+  <aside id="detailPanel" class="detail-panel">
+    <div class="detail-header">
+      <div class="detail-title-block">
+        <div id="detailTitle" class="detail-title">DETAIL</div>
+        <div id="detailSubtitle" class="detail-subtitle">Property / Section</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
+        <span id="detailBadge" class="detail-badge">Context</span>
+        <button id="detailClose" class="detail-close-btn" type="button">Close</button>
+      </div>
+    </div>
+    <div class="detail-body" id="detailBody">
+      <!-- Filled by JS -->
+    </div>
+  </aside>
+
+  <script>
+    let properties = [];
+    let currentProperty = null;
+
+    // SP request digest cache
+    let requestDigest = null;
+
+    // DOM references
+    const propertyListEl = document.getElementById("propertyList");
+    const propertySearchEl = document.getElementById("propertySearch");
+    const segmentFilterEl = document.getElementById("segmentFilter");
+
+    const titlePropertyNameEl = document.getElementById("titlePropertyName");
+    const titlePropertyMetaEl = document.getElementById("titlePropertyMeta");
+    const pillManagedEl = document.getElementById("pillManaged");
+    const pillISPEl = document.getElementById("pillISP");
+
+    const badgeManagedEl = document.getElementById("badgeManaged");
+    const badgeISPEl = document.getElementById("badgeISP");
+    const badgeAccessEl = document.getElementById("badgeAccess");
+    const badgeFireEl = document.getElementById("badgeFire");
+    const badgeVOIPEl = document.getElementById("badgeVOIP");
+    const badgePrinterEl = document.getElementById("badgePrinter");
+
+    const managedSummaryEl = document.getElementById("managedSummary");
+    const managedLabelEl = document.getElementById("managedLabel");
+    const managedPillsEl = document.getElementById("managedPills");
+
+    const ispSummaryEl = document.getElementById("ispSummary");
+    const ispLabelEl = document.getElementById("ispLabel");
+    const ispPillsEl = document.getElementById("ispPills");
+
+    const accessSummaryEl = document.getElementById("accessSummary");
+    const accessLabelEl = document.getElementById("accessLabel");
+    const accessPillsEl = document.getElementById("accessPills");
+
+    const fireSummaryEl = document.getElementById("fireSummary");
+    const fireLabelEl = document.getElementById("fireLabel");
+    const firePillsEl = document.getElementById("firePills");
+
+    const voipSummaryEl = document.getElementById("voipSummary");
+    const voipLabelEl = document.getElementById("voipLabel");
+    const voipPillsEl = document.getElementById("voipPills");
+
+    const printerSummaryEl = document.getElementById("printerSummary");
+    const printerLabelEl = document.getElementById("printerLabel");
+    const printerPillsEl = document.getElementById("printerPills");
+
+    const docsTableBodyEl = document.getElementById("docsTableBody");
+    const notesBodyEl = document.getElementById("notesBody");
+
+    const detailPanelEl = document.getElementById("detailPanel");
+    const detailTitleEl = document.getElementById("detailTitle");
+    const detailSubtitleEl = document.getElementById("detailSubtitle");
+    const detailBadgeEl = document.getElementById("detailBadge");
+    const detailBodyEl = document.getElementById("detailBody");
+    const detailCloseEl = document.getElementById("detailClose");
+
+    async function ensureRequestDigest() {
+      if (requestDigest) return requestDigest;
+
+      const resp = await fetch("/_api/contextinfo", {
+        method: "POST",
+        headers: {
+          "Accept": "application/json;odata=nometadata"
+        }
+      });
+
+      if (!resp.ok) {
+        throw new Error("Failed to get context info / request digest.");
+      }
+
+      const data = await resp.json();
+      requestDigest = data.FormDigestValue;
+      return requestDigest;
+    }
+
+    async function loadPropertiesFromSharePoint() {
+      try {
+        const response = await fetch("/_api/web/lists/getbytitle('ITProperties')/items?$select=Id,Title,Market,ManagedNetwork,ISPProvider,ISPSpeed,ISPIsBulk,AccessControlBrand,ACVendor,FireMonitoringVendor,VOIPProvider,PrinterModel,Notes", {
+          headers: {
+            "Accept": "application/json;odata=nometadata"
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error("SharePoint list fetch failed: " + response.status);
+        }
+
+        const data = await response.json();
+
+        properties = (data.value || []).map(item => {
+          return {
+            spId: item.Id,
+            id: item.Id,
+            name: item.Title,
+            market: item.Market || "",
+            managedNetwork: item.ManagedNetwork === true,
+
+            network: {
+              vendor: item.ManagedNetwork ? "Coastal Ridge IT" : "Legacy / Unknown",
+              router: "",
+              switch: "",
+              aps: null,
+              firewall: "",
+              notes: ""
+            },
+
+            isp: {
+              provider: item.ISPProvider || "",
+              speed: item.ISPSpeed || "",
+              bulk: item.ISPIsBulk === true,
+              handoffType: "",
+              account: "",
+              vendorContact: "",
+              supportNumber: "",
+              contractTerm: "",
+              renewal: "",
+              installDate: ""
+            },
+
+            accessControl: {
+              brand: item.AccessControlBrand || "None",
+              vendor: item.ACVendor || "",
+              support: "",
+              mobileEnabled: false,
+              mobileCostPerUser: 0,
+              readers: 0,
+              notes: ""
+            },
+
+            fireMonitoring: {
+              vendor: item.FireMonitoringVendor || "",
+              monthly: null,
+              includesElevators: false,
+              elevators: 0,
+              poolPhone: false,
+              areaOfRefuge: false,
+              notes: ""
+            },
+
+            voip: {
+              provider: item.VOIPProvider || "",
+              handsets: 0,
+              wifi: false,
+              models: "",
+              issues: []
+            },
+
+            printer: {
+              model: item.PrinterModel || "",
+              type: "",
+              location: "",
+              contract: ""
+            },
+
+            docs: [],
+            notes: item.Notes || ""
+          };
+        });
+
+        renderPropertyList();
+        if (properties.length > 0) {
+          setCurrentProperty(0);
+        }
+      } catch (err) {
+        console.error(err);
+        propertyListEl.innerHTML = "<li class='property-item'>Error loading ITProperties list.</li>";
+      }
+    }
+
+    function renderPropertyList() {
+      const search = (propertySearchEl.value || "").toLowerCase();
+      const segment = segmentFilterEl.value;
+
+      propertyListEl.innerHTML = "";
+      properties.forEach((p, index) => {
+        if (search) {
+          const combined = (p.name + " " + p.market).toLowerCase();
+          if (!combined.includes(search)) return;
+        }
+
+        if (segment === "managed" && !p.managedNetwork) return;
+        if (segment === "unmanaged" && p.managedNetwork) return;
+        if (segment === "bulk" && !(p.isp && p.isp.bulk)) return;
+        if (segment === "retail" && p.isp && p.isp.bulk) return;
+
+        const li = document.createElement("li");
+        li.className = "property-item";
+        li.dataset.index = index;
+
+        const name = document.createElement("div");
+        name.className = "property-name";
+        name.textContent = p.name;
+
+        const meta = document.createElement("div");
+        meta.className = "property-meta";
+        const leftMeta = p.market || "";
+        const rightMeta = p.managedNetwork ? "Managed" : "Unmanaged";
+        meta.innerHTML = `<span>${leftMeta}</span><span>${rightMeta}</span>`;
+
+        li.appendChild(name);
+        li.appendChild(meta);
+        propertyListEl.appendChild(li);
+      });
+
+      syncActivePropertyHighlight();
+    }
+
+    function syncActivePropertyHighlight() {
+      const items = propertyListEl.querySelectorAll(".property-item");
+      items.forEach(item => {
+        const idx = parseInt(item.dataset.index, 10);
+        if (currentProperty && properties[idx] && properties[idx].id === currentProperty.id) {
+          item.classList.add("active");
+        } else {
+          item.classList.remove("active");
+        }
+      });
+    }
+
+    function setCurrentProperty(index) {
+      const p = properties[index];
+      if (!p) return;
+
+      currentProperty = p;
+      syncActivePropertyHighlight();
+
+      titlePropertyNameEl.textContent = p.name;
+      titlePropertyMetaEl.textContent = `${p.market} • IT overview`;
+      pillManagedEl.textContent = p.managedNetwork ? "Managed" : "Unmanaged";
+      pillISPEl.textContent = p.isp && p.isp.provider ? p.isp.provider : "Unknown";
+
+      // Managed network card
+      const net = p.network || {};
+      badgeManagedEl.textContent = p.managedNetwork ? "Standardized" : "Legacy / unmanaged";
+      badgeManagedEl.className = "badge " + (p.managedNetwork ? "good" : "bad");
+      managedSummaryEl.textContent = p.managedNetwork ? "Managed by CR IT" : "Local unmanaged setup";
+      managedLabelEl.textContent = net.vendor || "No vendor recorded.";
+      managedPillsEl.innerHTML = "";
+      const hw = [];
+      if (net.router) hw.push(`Router: ${net.router}`);
+      if (net.switch) hw.push(`Switch: ${net.switch}`);
+      if (typeof net.aps === "number") hw.push(`APs: ${net.aps}`);
+      if (net.firewall) hw.push(`Firewall: ${net.firewall}`);
+      hw.forEach(text => {
+        const span = document.createElement("span");
+        span.className = "pill";
+        span.textContent = text;
+        managedPillsEl.appendChild(span);
+      });
+
+      // ISP card
+      const isp = p.isp || {};
+      badgeISPEl.textContent = isp.bulk ? "Bulk contract" : "Retail only";
+      badgeISPEl.className = "badge " + (isp.bulk ? "good" : "");
+      ispSummaryEl.textContent = isp.provider || "Unknown ISP";
+      ispLabelEl.textContent = isp.speed ? `${isp.speed} • ${isp.handoffType || "Handoff unknown"}` : "Speed / handoff not recorded.";
+      ispPillsEl.innerHTML = "";
+      if (isp.account) {
+        const span = document.createElement("span");
+        span.className = "pill";
+        span.textContent = `Acct: ${isp.account}`;
+        ispPillsEl.appendChild(span);
+      }
+      if (isp.contractTerm) {
+        const span = document.createElement("span");
+        span.className = "pill";
+        span.textContent = isp.contractTerm;
+        ispPillsEl.appendChild(span);
+      }
+      if (isp.renewal && isp.renewal !== "N/A") {
+        const span = document.createElement("span");
+        span.className = "pill yellow";
+        span.textContent = `Renews ${isp.renewal}`;
+        ispPillsEl.appendChild(span);
+      }
+
+      // Access control
+      const ac = p.accessControl || {};
+      badgeAccessEl.textContent = ac.brand && ac.brand !== "None" ? ac.brand : "None installed";
+      badgeAccessEl.className = "badge " + (ac.brand && ac.brand !== "None" ? "good" : "");
+      accessSummaryEl.textContent = ac.brand && ac.brand !== "None" ? ac.brand : "No access control system";
+      accessLabelEl.textContent = ac.brand && ac.brand !== "None"
+        ? `${ac.vendor || "Vendor unknown"} • ${ac.readers || 0} readers`
+        : "Candidate for access control rollout.";
+      accessPillsEl.innerHTML = "";
+      if (ac.mobileEnabled) {
+        const span = document.createElement("span");
+        span.className = "pill green";
+        span.textContent = "Mobile enabled";
+        accessPillsEl.appendChild(span);
+      }
+      if (ac.readers) {
+        const span = document.createElement("span");
+        span.className = "pill";
+        span.textContent = `${ac.readers} readers`;
+        accessPillsEl.appendChild(span);
+      }
+
+      // Fire monitoring
+      const fm = p.fireMonitoring || {};
+      badgeFireEl.textContent = fm.vendor || "Unknown";
+      badgeFireEl.className = "badge";
+      fireSummaryEl.textContent = fm.vendor || "Unknown vendor";
+      fireLabelEl.textContent = fm.monthly
+        ? `Approx $${fm.monthly.toFixed(2)} per month • life-safety`
+        : "No cost data recorded.";
+      firePillsEl.innerHTML = "";
+      if (fm.includesElevators) {
+        const span = document.createElement("span");
+        span.className = "pill";
+        span.textContent = `Elevators: ${fm.elevators || "Yes"}`;
+        firePillsEl.appendChild(span);
+      }
+      if (fm.poolPhone) {
+        const span = document.createElement("span");
+        span.className = "pill";
+        span.textContent = "Pool phone monitored";
+        firePillsEl.appendChild(span);
+      }
+      if (fm.areaOfRefuge) {
+        const span = document.createElement("span");
+        span.className = "pill";
+        span.textContent = "Area of refuge";
+        firePillsEl.appendChild(span);
+      }
+
+      // VOIP
+      const v = p.voip || {};
+      badgeVOIPEl.textContent = v.provider || "Unknown";
+      badgeVOIPEl.className = "badge " + (v.provider ? "" : "bad");
+      voipSummaryEl.textContent = v.provider || "Unknown VOIP provider";
+      voipLabelEl.textContent = `${v.handsets || 0} handsets • ${v.wifi ? "Wi-Fi" : "Wired"} • ${v.models || "Model unknown"}`;
+      voipPillsEl.innerHTML = "";
+      if (v.wifi) {
+        const span = document.createElement("span");
+        span.className = "pill yellow";
+        span.textContent = "Wi-Fi handsets";
+        voipPillsEl.appendChild(span);
+      }
+      if (v.issues && v.issues.length > 0) {
+        const span = document.createElement("span");
+        span.className = "pill red";
+        span.textContent = `${v.issues.length} known issues`;
+        voipPillsEl.appendChild(span);
+      }
+
+      // Printer
+      const pr = p.printer || {};
+      badgePrinterEl.textContent = pr.model || "Unknown";
+      badgePrinterEl.className = "badge";
+      printerSummaryEl.textContent = pr.type || "Printer unknown";
+      printerLabelEl.textContent = pr.location ? `${pr.location} • ${pr.model || ""}` : pr.model || "No printer recorded.";
+      printerPillsEl.innerHTML = "";
+      if (pr.contract) {
+        const span = document.createElement("span");
+        span.className = "pill";
+        span.textContent = pr.contract;
+        printerPillsEl.appendChild(span);
+      }
+
+      // Docs – placeholder: if you want, you can wire this to another list or library later
+      docsTableBodyEl.innerHTML = "";
+      const docs = p.docs || [];
+      if (docs.length === 0) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td colspan="4">No documents linked yet.</td>`;
+        docsTableBodyEl.appendChild(tr);
+      } else {
+        docs.forEach(doc => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${doc.name}</td>
+            <td>${doc.type}</td>
+            <td>${doc.modified}</td>
+            <td>${doc.owner}</td>
+          `;
+          docsTableBodyEl.appendChild(tr);
+        });
+      }
+
+      // Notes
+      notesBodyEl.textContent = p.notes || "No notes recorded for this property.";
+    }
+
+    function openDetailPanel(sectionKey) {
+      if (!currentProperty) return;
+      const p = currentProperty;
+
+      let title = "";
+      let badge = "";
+      let body = "";
+
+      switch (sectionKey) {
+        case "managed":
+          title = "Managed network";
+          badge = p.managedNetwork ? "Standardized by CR IT" : "Legacy / unmanaged";
+          body = renderManagedDetail(p);
+          break;
+        case "isp":
+          title = "Internet service";
+          badge = (p.isp && p.isp.provider) || "ISP details";
+          body = renderISPDetail(p);
+          break;
+        case "accessControl":
+          title = "Access control";
+          badge = (p.accessControl && p.accessControl.brand && p.accessControl.brand !== "None")
+            ? p.accessControl.brand
+            : "No system installed";
+          body = renderAccessDetail(p);
+          break;
+        case "fireMonitoring":
+          title = "Fire monitoring";
+          badge = (p.fireMonitoring && p.fireMonitoring.vendor) || "Vendor";
+          body = renderFireDetail(p);
+          break;
+        case "voip":
+          title = "VOIP / phones";
+          badge = (p.voip && p.voip.provider) || "Provider";
+          body = renderVOIPDetail(p);
+          break;
+        case "printer":
+          title = "Printing";
+          badge = (p.printer && p.printer.model) || "Printer";
+          body = renderPrinterDetail(p);
+          break;
+        default:
+          title = "Details";
+          badge = "Section";
+          body = "<p>No detail renderer yet.</p>";
+      }
+
+      detailTitleEl.textContent = title.toUpperCase();
+      detailSubtitleEl.textContent = `${p.name} • ${p.market}`;
+      detailBadgeEl.textContent = badge;
+      detailBodyEl.innerHTML = body;
+
+      // Attach ISP save button handler when ISP panel is open
+      if (sectionKey === "isp") {
+        const saveBtn = document.getElementById("detailSaveBtn");
+        if (saveBtn) {
+          saveBtn.addEventListener("click", () => saveISPSection(currentProperty));
+        }
+      }
+
+      detailPanelEl.classList.add("open");
+    }
+
+    function closeDetailPanel() {
+      detailPanelEl.classList.remove("open");
+    }
+
+    detailCloseEl.addEventListener("click", closeDetailPanel);
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeDetailPanel();
+    });
+
+    function renderManagedDetail(p) {
+      const n = p.network || {};
+      return `
+        <div class="detail-highlight">
+          <span class="detail-highlight-dot"></span>
+          ${p.managedNetwork ? "This site is on the CR managed network standard." : "Legacy or unmanaged network. Candidate for standardization."}
+        </div>
+        <div class="detail-section-label">Summary</div>
+        <div class="detail-row">
+          <span class="label">Managed:</span>
+          <span class="value">${p.managedNetwork ? "Yes" : "No"}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Primary vendor:</span>
+          <span class="value">${n.vendor || "Unknown"}</span>
+        </div>
+        <div class="detail-divider"></div>
+        <div class="detail-section-label">Hardware</div>
+        <div class="detail-row"><span class="label">Router:</span><span class="value">${n.router || "Unknown"}</span></div>
+        <div class="detail-row"><span class="label">Switch:</span><span class="value">${n.switch || "Unknown"}</span></div>
+        <div class="detail-row"><span class="label">Access points:</span><span class="value">${typeof n.aps === "number" ? n.aps : "Unknown"}</span></div>
+        <div class="detail-row"><span class="label">Firewall:</span><span class="value">${n.firewall || "Unknown"}</span></div>
+        <div class="detail-divider"></div>
+        <div class="detail-section-label">Notes</div>
+        <p>${(n.notes || "No network notes recorded.").replace(/\n/g, "<br />")}</p>
+      `;
+    }
+
+    function renderISPDetail(p) {
+      const isp = p.isp || {};
+      return `
+        <div class="detail-highlight">
+          <span class="detail-highlight-dot"></span>
+          ${isp.bulk ? "Bulk contract in place. Avoid opening new retail accounts for residents." : "Retail-only internet. Consider bulk opportunity."}
+        </div>
+
+        <div class="detail-section-label">Summary</div>
+
+        <div class="detail-row">
+          <span class="label">Provider:</span>
+          <span class="value">
+            <input id="ispProviderInput" class="detail-input" type="text" value="${isp.provider || ""}">
+          </span>
+        </div>
+
+        <div class="detail-row">
+          <span class="label">Speed:</span>
+          <span class="value">
+            <input id="ispSpeedInput" class="detail-input" type="text" value="${isp.speed || ""}">
+          </span>
+        </div>
+
+        <div class="detail-row">
+          <span class="label">Bulk contract:</span>
+          <span class="value">
+            <select id="ispBulkInput" class="detail-input">
+              <option value="true" ${isp.bulk ? "selected" : ""}>Yes</option>
+              <option value="false" ${!isp.bulk ? "selected" : ""}>No</option>
+            </select>
+          </span>
+        </div>
+
+        <div class="detail-divider"></div>
+
+        <div class="detail-section-label">Save</div>
+        <button id="detailSaveBtn" class="detail-close-btn" type="button" style="background:#2563eb;color:#fff;border-color:#2563eb;">
+          Save ISP Changes
+        </button>
+        <div id="detailSaveStatus" style="margin-top:6px;font-size:10px;color:#6b7280;"></div>
+      `;
+    }
+
+    function renderAccessDetail(p) {
+      const ac = p.accessControl || {};
+      return `
+        <div class="detail-highlight">
+          <span class="detail-highlight-dot"></span>
+          ${
+            ac.brand && ac.brand !== "None"
+              ? `${ac.brand} installed. Use vendor escalation before reprogramming doors.`
+              : "No access control in place. Candidate for future rollout."
+          }
+        </div>
+        <div class="detail-section-label">System</div>
+        <div class="detail-row"><span class="label">Brand:</span><span class="value">${ac.brand || "None"}</span></div>
+        <div class="detail-row"><span class="label">Vendor:</span><span class="value">${ac.vendor || "N/A"}</span></div>
+        <div class="detail-row"><span class="label">Support:</span><span class="value">${ac.support || "N/A"}</span></div>
+        <div class="detail-divider"></div>
+        <div class="detail-section-label">Footprint</div>
+        <div class="detail-row"><span class="label">Readers:</span><span class="value">${ac.readers || 0}</span></div>
+        <div class="detail-row"><span class="label">Mobile enabled:</span><span class="value">${ac.mobileEnabled ? "Yes" : "No"}</span></div>
+        <div class="detail-row"><span class="label">Mobile cost/user:</span><span class="value">${ac.mobileEnabled ? `$${ac.mobileCostPerUser || 0}/yr` : "N/A"}</span></div>
+        <div class="detail-divider"></div>
+        <div class="detail-section-label">Notes</div>
+        <p>${(ac.notes || "No access control notes recorded.").replace(/\n/g, "<br />")}</p>
+      `;
+    }
+
+    function renderFireDetail(p) {
+      const fm = p.fireMonitoring || {};
+      return `
+        <div class="detail-highlight">
+          <span class="detail-highlight-dot"></span>
+          Life-safety vendors should be coordinated with Ops and Risk before changes.
+        </div>
+        <div class="detail-section-label">Vendor & Billing</div>
+        <div class="detail-row"><span class="label">Vendor:</span><span class="value">${fm.vendor || "Unknown"}</span></div>
+        <div class="detail-row"><span class="label">Monthly cost:</span><span class="value">${fm.monthly ? `$${fm.monthly.toFixed(2)}` : "Unknown"}</span></div>
+        <div class="detail-divider"></div>
+        <div class="detail-section-label">Coverage</div>
+        <div class="detail-row"><span class="label">Elevators monitored:</span><span class="value">${fm.includesElevators ? (fm.elevators || "Yes") : "No"}</span></div>
+        <div class="detail-row"><span class="label">Pool phone:</span><span class="value">${fm.poolPhone ? "Yes" : "No"}</span></div>
+        <div class="detail-row"><span class="label">Area of refuge:</span><span class="value">${fm.areaOfRefuge ? "Yes" : "No"}</span></div>
+        <div class="detail-divider"></div>
+        <div class="detail-section-label">Notes</div>
+        <p>${(fm.notes || "No fire monitoring notes recorded.").replace(/\n/g, "<br />")}</p>
+      `;
+    }
+
+    function renderVOIPDetail(p) {
+      const v = p.voip || {};
+      const issuesList = (v.issues || []).map(i => `<li>${i}</li>`).join("");
+      return `
+        <div class="detail-highlight">
+          <span class="detail-highlight-dot"></span>
+          ${v.provider ? `${v.provider} in use. Prioritize wired handsets where possible.` : "VOIP provider not recorded."}
+        </div>
+        <div class="detail-section-label">System</div>
+        <div class="detail-row"><span class="label">Provider:</span><span class="value">${v.provider || "Unknown"}</span></div>
+        <div class="detail-row"><span class="label">Handsets:</span><span class="value">${v.handsets || 0}</span></div>
+        <div class="detail-row"><span class="label">Models:</span><span class="value">${v.models || "Unknown"}</span></div>
+        <div class="detail-row"><span class="label">Network:</span><span class="value">${v.wifi ? "Wi-Fi" : "Wired"}</span></div>
+        <div class="detail-divider"></div>
+        <div class="detail-section-label">Known issues</div>
+        ${
+          issuesList
+            ? `<ul>${issuesList}</ul>`
+            : "<p>No issues recorded.</p>"
+        }
+      `;
+    }
+
+    function renderPrinterDetail(p) {
+      const pr = p.printer || {};
+      return `
+        <div class="detail-highlight">
+          <span class="detail-highlight-dot"></span>
+          Printer details help IT avoid duplicate leases and manage toner ordering.
+        </div>
+        <div class="detail-section-label">Printer</div>
+        <div class="detail-row"><span class="label">Model:</span><span class="value">${pr.model || "Unknown"}</span></div>
+        <div class="detail-row"><span class="label">Type:</span><span class="value">${pr.type || "Unknown"}</span></div>
+        <div class="detail-row"><span class="label">Location:</span><span class="value">${pr.location || "Unknown"}</span></div>
+        <div class="detail-row"><span class="label">Contract:</span><span class="value">${pr.contract || "Unknown"}</span></div>
+      `;
+    }
+
+    async function saveISPSection(p) {
+      if (!p || !p.spId) {
+        alert("No SharePoint ID on this property; cannot save.");
+        return;
+      }
+
+      const statusEl = document.getElementById("detailSaveStatus");
+      if (statusEl) {
+        statusEl.textContent = "Saving...";
+        statusEl.style.color = "#6b7280";
+      }
+
+      const providerInput = document.getElementById("ispProviderInput");
+      const speedInput = document.getElementById("ispSpeedInput");
+      const bulkInput = document.getElementById("ispBulkInput");
+
+      const provider = providerInput ? providerInput.value.trim() : "";
+      const speed = speedInput ? speedInput.value.trim() : "";
+      const bulk = bulkInput ? bulkInput.value === "true" : false;
+
+      p.isp = p.isp || {};
+      p.isp.provider = provider;
+      p.isp.speed = speed;
+      p.isp.bulk = bulk;
+
+      try {
+        const digest = await ensureRequestDigest();
+
+        const body = {
+          ISPProvider: provider,
+          ISPSpeed: speed,
+          ISPIsBulk: bulk
+        };
+
+        const resp = await fetch(`/_api/web/lists/getbytitle('ITProperties')/items(${p.spId})`, {
+          method: "POST",
+          headers: {
+            "Accept": "application/json;odata=nometadata",
+            "Content-Type": "application/json;odata=nometadata",
+            "IF-MATCH": "*",
+            "X-HTTP-Method": "MERGE",
+            "X-RequestDigest": digest
+          },
+          body: JSON.stringify(body)
+        });
+
+        if (!resp.ok) {
+          throw new Error("SharePoint MERGE failed: " + resp.status);
+        }
+
+        const idx = properties.findIndex(prop => prop.spId === p.spId);
+        if (idx >= 0) {
+          setCurrentProperty(idx);
+        }
+
+        if (statusEl) {
+          statusEl.textContent = "Saved.";
+          statusEl.style.color = "#16a34a";
+        }
+      } catch (err) {
+        console.error(err);
+        if (statusEl) {
+          statusEl.textContent = "Error saving ISP changes.";
+          statusEl.style.color = "#b91c1c";
+        }
+      }
+    }
+
+    // Event wiring
+    propertyListEl.addEventListener("click", e => {
+      const item = e.target.closest(".property-item");
+      if (!item) return;
+      const index = parseInt(item.dataset.index, 10);
+      setCurrentProperty(index);
+    });
+
+    propertySearchEl.addEventListener("input", () => {
+      renderPropertyList();
+    });
+
+    segmentFilterEl.addEventListener("change", () => {
+      renderPropertyList();
+    });
+
+    function hookCardSection(id, sectionKey) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("click", () => openDetailPanel(sectionKey));
+    }
+
+    hookCardSection("cardManaged", "managed");
+    hookCardSection("cardISP", "isp");
+    hookCardSection("cardAccess", "accessControl");
+    hookCardSection("cardFire", "fireMonitoring");
+    hookCardSection("cardVOIP", "voip");
+    hookCardSection("cardPrinter", "printer");
+
+    function init() {
+      loadPropertiesFromSharePoint();
+    }
+
+    window.addEventListener("load", init);
+  </script>
+</body>
+</html>
